@@ -678,3 +678,25 @@ func (client *Client) GetConnContext() (*ConnContext, error) {
 
 	return &connCtx, nil
 }
+
+// ServerHost returns the host (and port, when present) of the database server
+// taken from the current connection string. This represents the server the
+// user connected to and is used for display, so identical database names on
+// different servers (DEV, QA, STAGE, etc.) can be told apart.
+func (client *Client) ServerHost() string {
+	url, err := neturl.Parse(client.ConnectionString)
+	if err != nil {
+		return ""
+	}
+
+	host := url.Hostname()
+	if host == "" {
+		return ""
+	}
+
+	if port := url.Port(); port != "" {
+		return host + ":" + port
+	}
+
+	return host
+}

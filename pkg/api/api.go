@@ -181,7 +181,10 @@ func Connect(c *gin.Context) {
 		return
 	}
 
-	successResponse(c, info.Format()[0])
+	formatted := info.Format()[0]
+	formatted["server"] = cl.ServerHost()
+
+	successResponse(c, formatted)
 }
 
 func ConnectWithURL(c *gin.Context) (*client.Client, error) {
@@ -276,7 +279,10 @@ func SwitchDb(c *gin.Context) {
 
 	conn.Close()
 
-	successResponse(c, info.Format()[0])
+	formatted := info.Format()[0]
+	formatted["server"] = cl.ServerHost()
+
+	successResponse(c, formatted)
 }
 
 // Disconnect closes the current database connection
@@ -483,6 +489,7 @@ func GetConnectionInfo(c *gin.Context) {
 
 	info := res.Format()[0]
 	info["session_lock"] = command.Opts.LockSession
+	info["server"] = conn.ServerHost()
 
 	successResponse(c, info)
 }
