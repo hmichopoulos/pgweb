@@ -811,3 +811,16 @@ func TestServerHost(t *testing.T) {
 		})
 	}
 }
+
+func TestServerName(t *testing.T) {
+	// Without a bookmark it falls back to the connection host:port
+	plain := Client{ConnectionString: "postgres://user:pass@db.example.com:5432/mydb"}
+	assert.Equal(t, "db.example.com:5432", plain.ServerName())
+	assert.Equal(t, "", plain.BookmarkName())
+
+	// With a bookmark the friendly name takes precedence over the host
+	booked := Client{ConnectionString: "postgres://user:pass@postgres-cluster-rw.ecrs-dev-app.svc:5432/mydb"}
+	booked.SetBookmarkName("ecrs-dev-app")
+	assert.Equal(t, "ecrs-dev-app", booked.ServerName())
+	assert.Equal(t, "ecrs-dev-app", booked.BookmarkName())
+}

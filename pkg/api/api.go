@@ -182,7 +182,7 @@ func Connect(c *gin.Context) {
 	}
 
 	formatted := info.Format()[0]
-	formatted["server"] = cl.ServerHost()
+	formatted["server"] = cl.ServerName()
 
 	successResponse(c, formatted)
 }
@@ -261,6 +261,10 @@ func SwitchDb(c *gin.Context) {
 		return
 	}
 
+	// Preserve the originating bookmark name across the database switch so the
+	// UI keeps showing the friendly server label instead of the raw hostname.
+	cl.SetBookmarkName(conn.BookmarkName())
+
 	err = cl.Test()
 	if err != nil {
 		badRequest(c, err)
@@ -280,7 +284,7 @@ func SwitchDb(c *gin.Context) {
 	conn.Close()
 
 	formatted := info.Format()[0]
-	formatted["server"] = cl.ServerHost()
+	formatted["server"] = cl.ServerName()
 
 	successResponse(c, formatted)
 }
@@ -489,7 +493,7 @@ func GetConnectionInfo(c *gin.Context) {
 
 	info := res.Format()[0]
 	info["session_lock"] = command.Opts.LockSession
-	info["server"] = conn.ServerHost()
+	info["server"] = conn.ServerName()
 
 	successResponse(c, info)
 }
