@@ -1,11 +1,20 @@
 # ------------------------------------------------------------------------------
 # Builder Stage
 # ------------------------------------------------------------------------------
-FROM golang:1.25-trixie AS build
+# Run the build stage natively on the builder's platform and let Go
+# cross-compile to the target platform. This avoids emulating the entire Go
+# toolchain under QEMU (e.g. building a linux/amd64 image on an arm64 host),
+# which is dramatically slower. CGO_ENABLED=0 keeps the build pure-Go, so no
+# cross C toolchain is required.
+FROM --platform=$BUILDPLATFORM golang:1.25-trixie AS build
 
 # Set default build argument for CGO_ENABLED
 ARG CGO_ENABLED=0
 ENV CGO_ENABLED=${CGO_ENABLED}
+
+# Target OS/arch, provided automatically by the builder from --platform
+ARG TARGETOS
+ARG TARGETARCH
 
 WORKDIR /build
 
@@ -16,7 +25,7 @@ COPY Makefile main.go ./
 COPY static/ static/
 COPY pkg/ pkg/
 COPY .git/ .
-RUN make build
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} make build
 
 # ------------------------------------------------------------------------------
 # Fetch signing key
